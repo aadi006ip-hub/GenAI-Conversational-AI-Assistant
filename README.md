@@ -22,7 +22,7 @@ Solvia is a conversational AI assistant built with Python, Streamlit, LangChain 
 
   <br/><br/>
 
-  <a href="YOUR_STREAMLIT_URL">
+  <a href="https://genai-powered-ai-appdesk-chatbot-yt42cq4nhgdzeqwhd2sg6k.streamlit.app/">
     <img src="https://img.shields.io/badge/Launch_Solvia-7061EC?style=for-the-badge&logo=streamlit&logoColor=white"/>
   </a>
 
@@ -30,13 +30,6 @@ Solvia is a conversational AI assistant built with Python, Streamlit, LangChain 
 
 <hr/>
 
-
-
-
-    
-Live demo
-https://genai-powered-ai-appdesk-chatbot-yt42cq4nhgdzeqwhd2sg6k.streamlit.app/
-Hosted using Streamlit Community Cloud. Free hosting may hibernate during inactivity.
 Overview
 Solvia demonstrates how an LLM application can go beyond generating text by selecting and invoking Python functions. The model receives conversation context, system instructions and tool definitions through LangChain. When a tool is needed, the application executes it and returns its result to the model to generate a natural-language answer.
 Features
