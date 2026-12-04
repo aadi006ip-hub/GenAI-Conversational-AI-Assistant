@@ -1,112 +1,156 @@
-# HelpDesk AI — GenAI Support Chatbot
+✦ Solvia — GenAI Conversational AI Assistant
+Ask. Explore. Resolve.
 
-A simple conversational support assistant built with Streamlit, LangChain, and Groq. It can search a small demo FAQ, perform basic arithmetic, and create support tickets in SQLite using LLM tool calling.
+Solvia is a conversational AI assistant built with Python, Streamlit, LangChain and Groq. It combines natural-language conversations with custom tool calling to answer questions, troubleshoot common application issues, perform arithmetic and create demo support tickets.
+    
+Live demo
+<!-- Replace this comment with: [Launch Solvia](https://YOUR-ACTUAL-APP.streamlit.app) -->
+Hosted using Streamlit Community Cloud. Free hosting may hibernate during inactivity.
+Overview
+Solvia demonstrates how an LLM application can go beyond generating text by selecting and invoking Python functions. The model receives conversation context, system instructions and tool definitions through LangChain. When a tool is needed, the application executes it and returns its result to the model to generate a natural-language answer.
+Features
+- Conversational AI: Natural-language responses powered by Groq-hosted GPT-OSS-20B.
+- Modern chat interface: Sidebar-free Streamlit layout, custom CSS, clickable starter prompts and a New chat button.
+- FAQ search: Keyword-based retrieval from a sample knowledge base covering login, passwords, payments, refunds and account settings.
+- Calculator: Restricted arithmetic expression parsing using Python AST rather than unrestricted eval().
+- Support tickets: Creates demo tickets with an ID, timestamp, email, issue description and status in SQLite.
+- Conversation history: Stores messages in Streamlit session state and passes up to the latest 12 prior messages to the model.
+- Credential handling: Reads the Groq API key from environment variables or Streamlit Secrets rather than hardcoding it.
+- Error handling: Handles tool failures and displays a friendly message when the assistant cannot be reached.
+Technology stack
+Layer	Technologies
+Language	Python 3.11 (recommended)
+User interface	Streamlit, HTML, CSS
+LLM integration	LangChain Core, LangChain Groq (ChatGroq)
+Model	openai/gpt-oss-20b via Groq API
+AI techniques	Prompt engineering, tool calling, contextual conversation
+Tools	FAQ search, AST calculator, ticket creation
+Storage	SQLite, Streamlit session state
+Configuration	python-dotenv, Streamlit Secrets
+Deployment and version control	Streamlit Community Cloud, Git, GitHub
 
-## Features
-- Conversational chat UI with session-based chat history
-- FAQ lookup tool for common application issues
-- Basic arithmetic calculator tool
-- Support-ticket creation tool backed by SQLite
-- Groq-hosted LLM with LangChain tool calling
 
-## Tech stack
-Python, Streamlit, LangChain, ChatGroq, Groq API, SQLite.
+Architecture
+```mermaid
+flowchart TD
+    A[User] --> B[Solvia Streamlit UI]
+    B --> C[Conversation history and system prompt]
+    C --> D[LangChain ChatGroq]
+    D --> E[Groq GPT-OSS-20B]
+    E --> F{Tool call requested?}
+    F -->|No| G[Natural-language response]
+    F -->|Yes| H[Python tool dispatcher]
+    H --> I[FAQ keyword search]
+    H --> J[AST calculator]
+    H --> K[Support ticket creation]
+    K --> L[(SQLite)]
+    I --> M[ToolMessage]
+    J --> M
+    L --> M
+    M --> D
+    G --> B
+```
+The application uses a single Streamlit process with a Python tool-calling loop; there is no separate backend server.
+How it works
+1. The user types a message or selects a suggested prompt.
+2. The application assembles the system prompt and recent conversation history.
+3. LangChain sends the messages and bound tool definitions to the Groq model.
+4. The model either answers directly or requests one or more tools.
+5. The Python dispatcher invokes the requested tools and returns results as ToolMessage objects with matching tool-call IDs.
+6. The model receives the results and generates an answer. The loop is limited to four model invocations per request.
+7. Streamlit renders the response and stores the conversation in session state.
+Implemented tools
+Tool	Purpose	Example input
+search_help_articles(query)	Scores matching FAQ entries and returns up to three	How do I reset my password?
+calculate(expression)	Evaluates supported arithmetic operators using AST	250 * 15
+create_support_ticket(user_email, issue)	Validates basic input and inserts a demo ticket into SQLite	Create a ticket for a login issue
 
-## 1. Prerequisites
-- Python 3.10+
-- Git and a GitHub account
-- Groq API key: https://console.groq.com/keys
 
-## 2. Get the code
-Download or clone this repository, then open a terminal in the project directory.
-
-## 3. Create and activate a virtual environment
-
-Windows:
-```bash
+The system prompt instructs the assistant to obtain user agreement and confirm details before creating tickets. This is prompt-level guidance, not a separate enforced confirmation mechanism.
+Project structure
+GenAI-Powered-AI-HelpDesk-Chatbot/
+├── app.py                 # Chat UI, LLM integration, tools and database logic
+├── requirements.txt       # Python dependencies
+├── .env.example           # Environment variable template
+├── .gitignore             # Excludes local credentials and generated files
+├── README.md              # Project documentation
+├── .env                   # Local API key (create manually; never commit)
+└── support_tickets.db     # Created when a ticket is saved; never commit
+Local installation
+1. Clone the repository
+git clone https://github.com/aadi006ip-hub/GenAI-Powered-AI-HelpDesk-Chatbot.git
+cd GenAI-Powered-AI-HelpDesk-Chatbot
+2. Create and activate a virtual environment
 python -m venv .venv
-.venv\Scripts\activate
-```
-
-macOS/Linux:
-```bash
-python3 -m venv .venv
+Windows PowerShell:
+.venv\Scripts\Activate.ps1
+macOS / Linux:
 source .venv/bin/activate
-```
+3. Install dependencies
+python -m pip install -r requirements.txt
+4. Configure the Groq API key
+Create a key at Groq Console. Create a .env file in the project root:
+GROQ_API_KEY=your_actual_groq_api_key
+Keep .env.example limited to a placeholder. Never commit a real key.
+5. Start Solvia
+python -m streamlit run app.py
+Open http://localhost:8501.
+Example queries
+Prompt	Expected behavior
+What is machine learning?	General LLM response
+I forgot my password.	FAQ-based troubleshooting
+My payment failed. What should I do?	Relevant demo help article
+Calculate 250 * 15.	Calculator returns 3750
+I need to create a support ticket.	Assistant asks for details and confirmation
+My favorite color is blue. What is my favorite color?	Uses recent conversation context
 
-## 4. Install dependencies
-```bash
-pip install -r requirements.txt
-```
 
-## 5. Add your Groq API key
+Use fictional email addresses and issue descriptions for ticket demonstrations.
+Database schema
+The tickets table is created automatically when the first valid ticket is saved.
+Column	Type	Description
+id	INTEGER	Auto-increment primary key
+created_at	TEXT	UTC creation timestamp
+user_email	TEXT	Submitted email address
+issue	TEXT	Issue description
+status	TEXT	Initial value: Open
 
-Create a `.env` file in the project root:
 
-```env
-GROQ_API_KEY=your_real_groq_api_key
-```
+Deploy on Streamlit Community Cloud
+1. Push the project files to GitHub without local credentials or the database.
+2. Visit Streamlit Community Cloud and sign in with GitHub.
+3. Create an app using repository aadi006ip-hub/GenAI-Powered-AI-HelpDesk-Chatbot, branch main, and main file app.py.
+4. In Advanced settings, choose Python 3.11 and add the following TOML secret:
+GROQ_API_KEY = "your_actual_groq_api_key"
+5. Save, deploy and test the public URL.
+To publish subsequent changes:
+git add app.py README.md
+git commit -m "Update Solvia interface and documentation"
+git push origin main
+Screenshots
+<!-- Add a screenshot of the redesigned app here, for example:
+![Solvia chat interface](assets/solvia-home.png)
+-->Security and limitations
+- Solvia is a portfolio demonstration, not a live customer-support service. It cannot access real accounts, payments or orders, and tickets do not notify a human support team.
+- FAQ retrieval uses keyword matching, not vector embeddings or a full RAG pipeline. General answers are model-generated, not live web search results.
+- Conversation history is session-based, not permanent memory. SQLite files on hosted ephemeral storage may be lost after a restart or redeployment.
+- No authentication, per-user access controls, or application-level rate limiting are implemented. Public requests consume the configured Groq API quota.
+- The calculator restricts supported syntax but is not a hardened production sandbox.
+- Avoid entering personal or sensitive information. User messages and ticket details may be sent to the LLM provider.
+- The model can produce incorrect information or choose tools incorrectly. Free hosting and API limits do not guarantee continuous availability.
+Future enhancements
+- FastAPI backend for independent API access.
+- RAG with embeddings and FAISS for larger knowledge bases.
+- Managed database for durable ticket storage.
+- Authentication, rate limiting and explicit ticket confirmation controls.
+- Streaming responses and automated evaluation of tool calls.
+Learning outcomes
+- Integrating an LLM into a Python application using LangChain.
+- Implementing model-driven tool selection and execution.
+- Managing conversation context, system prompts and structured tool results.
+- Building a conversational UI and deploying it with environment-based credentials.
+Author
+Aaditya Kumar — M.Tech, Data Science, NIT Patna
 
-Do not commit `.env` to GitHub. The `.gitignore` already excludes it.
-
-## 6. Run locally
-```bash
-streamlit run app.py
-```
-Open the local URL printed by Streamlit, normally http://localhost:8501.
-
-## 7. Try the tools
-- "I cannot log in to my account."
-- "How do I request a refund?"
-- "Calculate (125 * 4) / 5."
-- "I need to create a support ticket." Then provide an email and issue description when requested.
-
-The sample FAQ is demo data. Edit `FAQS` in `app.py` to reflect your own application or business.
-
-## 8. Push to GitHub
-
-```bash
-git init
-git add .
-git commit -m "Build GenAI HelpDesk chatbot"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/ai-helpdesk-chatbot.git
-git push -u origin main
-```
-
-If the repository already exists, use its actual remote URL and follow your existing Git workflow.
-
-## 9. Deploy on Streamlit Community Cloud
-1. Visit https://share.streamlit.io and sign in with GitHub.
-2. Select **Create app**.
-3. Choose your repository, `main` branch, and `app.py` as the main file.
-4. Open **Advanced settings / Secrets**.
-5. Add this secret (with your actual key):
-
-```toml
-GROQ_API_KEY = "your_real_groq_api_key"
-```
-
-6. Deploy. Streamlit will provide a public `*.streamlit.app` URL.
-7. Open the public URL and test the FAQ, calculator, and ticket tools.
-
-Official deployment guide: https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy
-
-## Always-on availability: important
-Streamlit Community Cloud is free, but apps without traffic for 12 hours hibernate. A visitor can wake the app, but it is not guaranteed to stay continuously online. For guaranteed always-on availability, use an always-on paid hosting plan and check the provider's current uptime/service terms.
-
-## Limitations of this interview demo
-- The FAQ is a small local demo knowledge base, not a live company database.
-- Ticket creation is stored in a local SQLite file. On hosted ephemeral storage, data may be lost after a restart or redeploy. Use a managed database for durable tickets.
-- Chat history is kept in Streamlit session state and is not permanent.
-- This demo has no login/authentication, per-user authorization, or production abuse controls.
-- The model may make mistakes. Do not use it to process real payment credentials or sensitive personal information.
-
-## Resume-ready project description
-**GenAI-Powered AI HelpDesk Chatbot | Python, Streamlit, LangChain, Groq LLM, Tool Calling, SQLite**
-- Developed an interactive GenAI support chatbot using Streamlit and LangChain, enabling users to ask application-related questions and receive contextual conversational responses.
-- Integrated LLM-based tool calling for FAQ retrieval, arithmetic calculations, and support-ticket creation with SQLite persistence.
-- Implemented conversational history and deployed the application on Streamlit Community Cloud with secure API-key configuration.
-
-## Interview explanation
-"I built a GenAI-based support assistant using Streamlit, LangChain, and Groq. The user interacts through a chat interface. LangChain connects the LLM with custom tools: one searches help-centre FAQs, another performs calculations, and another creates support tickets in SQLite. The LLM decides when a tool is relevant, receives its result, and then generates a natural-language response. I deployed the application using Streamlit Community Cloud and stored the Groq API key in Streamlit Secrets."
+GitHub
+If you find this project useful, consider giving the repository a star.
