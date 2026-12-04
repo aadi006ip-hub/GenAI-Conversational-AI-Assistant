@@ -11,6 +11,7 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, Tool
 from langchain_core.tools import tool
 from langchain_groq import ChatGroq
 
+st.set_page_config(page_title="Solvia", page_icon="✦", layout="centered", initial_sidebar_state="collapsed")
 load_dotenv()
 
 APP_DIR = Path(__file__).parent
@@ -135,7 +136,7 @@ TOOLS = [search_help_articles, calculate, create_support_ticket]
 TOOL_MAP = {tool_.name: tool_ for tool_ in TOOLS}
 
 SYSTEM_PROMPT = """
-You are HelpDesk AI, a friendly first-line support assistant for a demo application.
+You are Solvia, a friendly first-line support assistant for a demo application.
 Be concise, polite, and practical.
 Use search_help_articles for questions about login, passwords, payments, refunds, and account settings.
 Use calculate for arithmetic questions.
@@ -149,12 +150,7 @@ If the knowledge base has no answer, say so instead of making up company policy.
 @st.cache_resource
 def get_llm():
     try:
-        api_key = os.getenv("GROQ_API_KEY")
-        if not api_key:
-            try:
-                api_key = st.secrets.get("GROQ_API_KEY")
-            except FileNotFoundError:
-                api_key = None
+        api_key = st.secrets.get("GROQ_API_KEY", "")
     except Exception:
         api_key = ""
     api_key = api_key or os.getenv("GROQ_API_KEY", "")
@@ -208,51 +204,83 @@ def run_assistant(user_text, visible_history):
     return "I couldn't complete that request. Please try asking in a different way."
 
 # -------------------- Streamlit user interface --------------------
-st.set_page_config(page_title="HelpDesk AI", page_icon="🤝", layout="centered")
-
-st.title("🤝 HelpDesk AI")
-st.caption("Your AI assistant for application information and troubleshooting.")
-
-with st.sidebar:
-    st.header("About this demo")
-    st.write("Ask about login, passwords, payments, refunds, or account settings.")
-    st.write("You can also try calculations or request a support ticket.")
-    st.divider()
-    st.caption("Powered by LangChain + Groq + Streamlit")
-    if st.button("Clear conversation", use_container_width=True):
-        st.session_state.messages = []
-        st.rerun()
+st.markdown("""
+<style>
+[data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"] { display: none !important; }
+.block-container { max-width: 860px; padding-top: 3.2rem; padding-bottom: 2rem; }
+.solvia-brand { display:flex; align-items:center; gap:12px; font-size:25px;
+  font-weight:750; letter-spacing:-1px; }
+.solvia-logo { background:linear-gradient(135deg,#635bff,#8b5cf6); color:white;
+  width:40px;height:40px;border-radius:13px;display:grid;place-items:center;
+  font-size:23px;box-shadow:0 6px 18px #635bff33; }
+.solvia-tag { font-size:12px;letter-spacing:0;font-weight:400;opacity:.65; }
+.solvia-hero { text-align:center; padding: 3.2rem 0 1.6rem; }
+.solvia-hero .spark { font-size:38px; color:#8075ff; }
+.solvia-hero h1 { font-size:clamp(28px,5vw,43px); letter-spacing:-1.6px;
+  line-height:1.2; margin:.5rem 0; padding:0; }
+.solvia-hero p { opacity:.72; font-size:16px; max-width:540px; margin:12px auto; }
+.solvia-label { font-size:11px; font-weight:700; letter-spacing:1.5px;
+  opacity:.65; margin:12px 0; }
+[data-testid="stButton"] button { border-radius:14px; min-height:44px;
+  transition: border-color .15s, box-shadow .15s; }
+[data-testid="stButton"] button:hover { border-color:#8075ff;
+  box-shadow:0 3px 14px #635bff15; }
+[data-testid="stChatMessage"] { border-radius:18px; padding:14px 16px; }
+[data-testid="stChatInput"] { border-radius:18px; }
+.solvia-note { text-align:center; opacity:.60; font-size:12px; margin-top:1.4rem; }
+</style>
+""", unsafe_allow_html=True)
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
+brand, action = st.columns([3, 1], vertical_alignment="center")
+with brand:
+    st.markdown('''<div class="solvia-brand"><span class="solvia-logo">✦</span>
+    <div>Solvia<div class="solvia-tag">Your everyday AI assistant</div></div></div>''', unsafe_allow_html=True)
+with action:
+    if st.button("＋ New chat", use_container_width=True):
+        st.session_state.messages = []
+        st.rerun()
+st.divider()
+
+suggestion = None
 if not st.session_state.messages:
-    st.info("Hi! I'm HelpDesk AI. How can I help you today?")
-    st.markdown("**Try asking:**")
-    st.markdown(
-        "- I cannot log in to my account.\n"
-        "- How do I request a refund?\n"
-        "- Calculate (125 * 4) / 5.\n"
-        "- I need to create a support ticket."
-    )
+    st.markdown('''<div class="solvia-hero"><div class="spark">✦</div>
+    <h1>How can I help you today?</h1>
+    <p>Find answers, resolve everyday issues, or simply ask a question.</p></div>
+    <div class="solvia-label">TRY ASKING SOLVIA</div>''', unsafe_allow_html=True)
+    examples = [
+        ("🔑  Reset my password", "How can I reset my password?"),
+        ("💳  Resolve a payment issue", "My payment failed. What should I do?"),
+        ("🧮  Calculate something", "Calculate 250 * 15."),
+        ("🎫  Get support", "I need to create a support ticket."),
+    ]
+    for i in range(0, len(examples), 2):
+        for col, (label, query) in zip(st.columns(2), examples[i:i+2]):
+            with col:
+                if st.button(label, key=f"example_{i}_{label}", use_container_width=True):
+                    suggestion = query
+    st.markdown('<div class="solvia-note">AI-powered · Demo support knowledge base · Avoid sharing sensitive details</div>', unsafe_allow_html=True)
 
 for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
+    with st.chat_message(message["role"], avatar="✨" if message["role"] == "assistant" else "👤"):
         st.markdown(message["content"])
 
-prompt = st.chat_input("Describe your issue or ask a question...")
-
+prompt = st.chat_input("Message Solvia…", max_chars=4000) or suggestion
 if prompt:
     prior_history = list(st.session_state.messages)
     st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar="👤"):
         st.markdown(prompt)
-
-    with st.chat_message("assistant"):
-        with st.spinner("Thinking..."):
+    with st.chat_message("assistant", avatar="✨"):
+        with st.spinner("Solvia is thinking…"):
             try:
                 answer = run_assistant(prompt, prior_history)
-                st.markdown(answer)
                 st.session_state.messages.append({"role": "assistant", "content": answer})
-            except Exception as exc:
-                st.error(str(exc))
+            except Exception:
+                st.session_state.messages.pop()
+                st.error("Unable to reach the assistant. Check your API configuration or try again.")
+            else:
+                st.rerun()
