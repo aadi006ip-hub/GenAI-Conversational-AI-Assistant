@@ -2,6 +2,37 @@
 Ask. Explore. Resolve.
 
 Solvia is a conversational AI assistant built with Python, Streamlit, LangChain and Groq. It combines natural-language conversations with custom tool calling to answer questions, troubleshoot common application issues, perform arithmetic and create demo support tickets.
+
+
+ <div align="center">
+
+  <img src="assets/solvia-logo.svg" width="100" alt="Solvia Logo"/>
+
+  <h1>Solvia</h1>
+
+  <h3>GenAI Conversational AI Assistant</h3>
+
+  <p>Ask. Explore. Resolve.</p>
+
+  <img src="https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white"/>
+  <img src="https://img.shields.io/badge/LangChain-16A34A?style=flat&logo=langchain&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Groq_LLM-F97316?style=flat"/>
+  <img src="https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white"/>
+
+  <br/><br/>
+
+  <a href="YOUR_STREAMLIT_URL">
+    <img src="https://img.shields.io/badge/Launch_Solvia-7061EC?style=for-the-badge&logo=streamlit&logoColor=white"/>
+  </a>
+
+</div>
+
+<hr/>
+
+
+
+
     
 Live demo
 https://genai-powered-ai-appdesk-chatbot-yt42cq4nhgdzeqwhd2sg6k.streamlit.app/
