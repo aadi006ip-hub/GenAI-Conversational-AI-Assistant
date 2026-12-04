@@ -4,7 +4,7 @@ Ask. Explore. Resolve.
 Solvia is a conversational AI assistant built with Python, Streamlit, LangChain and Groq. It combines natural-language conversations with custom tool calling to answer questions, troubleshoot common application issues, perform arithmetic and create demo support tickets.
     
 Live demo
-<!-- Replace this comment with: [Launch Solvia](https://YOUR-ACTUAL-APP.streamlit.app) -->
+https://genai-powered-ai-appdesk-chatbot-yt42cq4nhgdzeqwhd2sg6k.streamlit.app/
 Hosted using Streamlit Community Cloud. Free hosting may hibernate during inactivity.
 Overview
 Solvia demonstrates how an LLM application can go beyond generating text by selecting and invoking Python functions. The model receives conversation context, system instructions and tool definitions through LangChain. When a tool is needed, the application executes it and returns its result to the model to generate a natural-language answer.
